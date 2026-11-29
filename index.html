@@ -2793,6 +2793,8 @@ async function henovaSubmitCodeWithdrawal(){
  if(!address)return toast(henovaCodeWithdrawalText('wallet'));
  henovaGramBalanceBusy=true;const button=document.getElementById('hv-gram-code-submit');if(button)button.disabled=true;
  try{
+  // Show the ad from the user's confirmation tap; ad failure never blocks withdrawal.
+  await showCodeWithdrawalAd();
   // Refresh the server-side code count before submitting; the cached UI balance may be stale.
   const fresh=await henovaCall('gram_balance_state');
   if(!fresh?.ok)throw Error(fresh?.error||'balance_unavailable');
@@ -2960,30 +2962,26 @@ async function collect(){
  // Collect Eggs is now ad-free; earned eggs are collected immediately.
  await henovaAction('collect');
 }
-let henovaLegendPurchaseAdBusy=false;
-async function showLegendaryPurchaseAd(){
- if(henovaLegendPurchaseAdBusy||henovaBusy)return;
- henovaLegendPurchaseAdBusy=true;
+let henovaCodeWithdrawalAdBusy=false;
+async function showCodeWithdrawalAd(){
+ if(henovaCodeWithdrawalAdBusy)return;
+ henovaCodeWithdrawalAdBusy=true;
  try{
-  // Show the interstitial only when the user chooses to buy a Legendary Hen.
-  // Ad failure or no-fill must never block the purchase.
+  // Show the interstitial only after the user confirms a promo-code withdrawal.
+  // Ad failure or no-fill must never block the withdrawal request.
   if(window.Adsgram?.init){
    try{await window.Adsgram.init({blockId:'int-56161',debug:false}).show();}
-   catch(error){console.warn('Legendary purchase interstitial unavailable or skipped',error);}
+   catch(error){console.warn('Code withdrawal interstitial unavailable or skipped',error);}
   }
- }finally{henovaLegendPurchaseAdBusy=false;}
+ }finally{henovaCodeWithdrawalAdBusy=false;}
 }
 function playCollectEggs(hens,q){if(!hens.length)return;const count=Math.min(12,Math.max(3,Math.ceil(q/4)));const layer=document.createElement('div');layer.className='henova-egg-burst';document.body.appendChild(layer);for(let i=0;i<count;i++){let r=hens[i%hens.length],egg=document.createElement('span');egg.className='henova-flying-egg';egg.textContent='🥚';egg.style.left=(r.left+r.width*(.25+.5*Math.random()))+'px';egg.style.top=(r.top+r.height*.7)+'px';egg.style.setProperty('--dx',((Math.random()-.5)*110)+'px');egg.style.setProperty('--rise',(-140-Math.random()*150)+'px');egg.style.animationDelay=(i*85)+'ms';layer.appendChild(egg)}setTimeout(()=>layer.remove(),2200)}
 function henovaEggBuyButton(id){const prices={starter:15000,red:30000,gold:60000,royal:200000,legend:500000};const price=prices[id];if(!price)return '';const full=(Number(s.hen[id])||0)>=100;const label=s.lang==='ar'?'شراء بالبيض':s.lang==='tr'?'Yumurta ile satın al':'Buy with Eggs';const fullText=s.lang==='ar'?'اكتمل الحد الأقصى':s.lang==='tr'?'Maksimum dolu':'Maximum reached';return '<button class="hv-buy-primary hv-buy-eggs" type="button" onclick="purchaseWithEggs(\''+id+'\')" '+(full?'disabled':'')+'><span class="hv-buy-icon">🥚</span><span>'+(full?fullText:label+'<small>'+num(price)+' Eggs</small>')+'</span></button>'}
-async function purchaseWithEggs(id){const prices={starter:15000,red:30000,gold:60000,royal:200000,legend:500000};const price=prices[id];if(!price)return;if((Number(s.hen[id])||0)>=100)return toast(hvError('hen_limit_reached'));if(s.eggs<price)return toast(hvError('insufficient_eggs'));if(henovaBusy)return;if(id==='legend'){if(henovaLegendPurchaseAdBusy)return;await showLegendaryPurchaseAd();if(henovaBusy)return;}return henovaAction('purchase',id+'_eggs')}
+async function purchaseWithEggs(id){const prices={starter:15000,red:30000,gold:60000,royal:200000,legend:500000};const price=prices[id];if(!price)return;if((Number(s.hen[id])||0)>=100)return toast(hvError('hen_limit_reached'));if(s.eggs<price)return toast(hvError('insufficient_eggs'));if(henovaBusy)return;return henovaAction('purchase',id+'_eggs')}
 async function purchase(id){let h=H.find(x=>x[0]===id);if(!h||!h[4])return;
 if((Number(s.hen[id])||0)>=100)return toast(hvError('hen_limit_reached'));
 if(s.coins<h[4]){openTab(4);toast('Not enough Coins. Top up with GRAM in Wallet.');return;}
-if(id==='legend'){
- if(henovaLegendPurchaseAdBusy||henovaBusy)return;
- await showLegendaryPurchaseAd();
- if(henovaBusy)return;
-}
+
 return henovaAction('purchase',id)}
 function upgradeFan(){let lv=s.fan||0,prices=[500,1500,4000,10000,25000];if(lv>=5)return toast('Power Fans are at maximum level');if(s.coins<prices[lv]){openTab(4);toast('Not enough Coins. Top up with GRAM in Wallet.');return;}return henovaAction('boost')}
 function daily(){return henovaAction('daily')}
