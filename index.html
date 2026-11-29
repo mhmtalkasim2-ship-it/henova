@@ -3139,7 +3139,7 @@ async function henovaRedeemPromo(){
    toast(s.lang==='ar'?'انتهت مهلة المهمة. اضغط Claim لبدء محاولة جديدة.':s.lang==='tr'?'Görev süresi doldu. Yeni deneme için Claim düğmesine bas.':'The task session expired. Press Claim to start a new attempt.');
   }else if(reason==='code_fully_claimed'){
    henovaClearPromoPending();
-   toast(s.lang==='ar'?'انتهت حصة هذا الكود.':s.lang==='tr'?'Bu kodun kullanım hakkı doldu.':'This promo code has reached its claim limit.');
+   toast(s.lang==='ar'?'⚠️ انتهت حصة هذا الكود! كن أسرع في المرة القادمة، فقد تنفد الأكواد بسرعة! 🏃‍♂️':s.lang==='tr'?'Bu kodun kullanım hakkı doldu. Bir dahaki sefere daha hızlı ol!':'This promo code has reached its claim limit. Be faster next time!');
   }else if(reason==='already_claimed'){
    henovaClearPromoPending();
    toast(s.lang==='ar'?'سبق لك استخدام هذا الكود.':s.lang==='tr'?'Bu kodu daha önce kullandın.':'You have already claimed this code.');
