@@ -5490,13 +5490,19 @@ html body main.farm-mode #farm-scene.farm-v3 > .farm-hen.hen-c img{
   82%,90%{margin-left:-11vw;margin-top:-2vh}
   100%{margin-left:0;margin-top:0}
 }
+/* The same image element carries both facing and body-peck transforms,
+   so combine them in one animation instead of replacing the peck with facing-only frames. */
 @keyframes henovaCompanionBFace20261119{
-  0%,65.9%{transform:scaleX(1)}
-  66%,100%{transform:scaleX(-1)}
+  0%,18%,25%,43%,50%,65.9%{transform:scaleX(1) translateY(0) rotate(0)}
+  20%,22%,45%,47%{transform:scaleX(1) translateY(4px) rotate(9deg)}
+  66%,68%,75%,93%,100%{transform:scaleX(-1) translateY(0) rotate(0)}
+  70%,72%,95%,97%{transform:scaleX(-1) translateY(4px) rotate(9deg)}
 }
 @keyframes henovaCompanionCFace20261119{
-  0%,65.9%{transform:scaleX(-1)}
-  66%,100%{transform:scaleX(1)}
+  0%,18%,25%,43%,50%,65.9%{transform:scaleX(-1) translateY(0) rotate(0)}
+  20%,22%,45%,47%{transform:scaleX(-1) translateY(4px) rotate(8deg)}
+  66%,68%,75%,93%,100%{transform:scaleX(1) translateY(0) rotate(0)}
+  70%,72%,95%,97%{transform:scaleX(1) translateY(4px) rotate(8deg)}
 }
 @media(prefers-reduced-motion:reduce){
   html body main.farm-mode #farm-scene.farm-v3 > .farm-hen.hen-b,
