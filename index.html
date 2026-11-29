@@ -1934,6 +1934,24 @@ main:has(.henova-admin-payout-page) .farm-mode,main:has(.henova-admin-payout-pag
 #view .hv-video-task-card .hv-video-task-action button{width:100%!important;max-width:none!important;min-height:47px!important;border:1px solid #d5b44e!important;border-radius:15px!important;background:linear-gradient(180deg,#ffdc78,#edbd49)!important;color:#3c3014!important;font-size:14px!important;font-weight:900!important;box-shadow:0 4px 0 #c69b37,0 7px 13px #785a1b20!important}
 #view .hv-video-task-card .hv-video-task-action button:disabled{opacity:.68;box-shadow:none!important}
 @media(max-width:390px){#view .hv-video-task-card{padding:13px!important}#view .hv-video-task-card .hv-video-task-icon{width:50px;height:50px;flex-basis:50px;border-radius:15px}#view .hv-video-task-card .hv-video-task-reward{flex-basis:59px;min-width:59px}#view .hv-video-task-card .hv-video-task-reward strong{font-size:17px}}
+
+/* Mobile-safe toast: wrap long messages instead of clipping them off-screen. */
+.notice{
+  width:max-content;
+  max-width:calc(100vw - 32px);
+  min-width:0;
+  white-space:normal;
+  overflow:visible;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  text-align:center;
+  line-height:1.45;
+  padding:13px 16px;
+  box-sizing:border-box;
+}
+@media(max-width:380px){
+  .notice{font-size:13px;padding:11px 13px;border-radius:12px}
+}
 </style><style id="henova-tasks-layout-fix">
 /* Task page: no wallet balances, neat native cards and consistent mobile sizing. */
 main.hv-tasks-mode .stats{display:none!important}
@@ -3139,7 +3157,7 @@ async function henovaRedeemPromo(){
    toast(s.lang==='ar'?'انتهت مهلة المهمة. اضغط Claim لبدء محاولة جديدة.':s.lang==='tr'?'Görev süresi doldu. Yeni deneme için Claim düğmesine bas.':'The task session expired. Press Claim to start a new attempt.');
   }else if(reason==='code_fully_claimed'){
    henovaClearPromoPending();
-   toast(s.lang==='ar'?'⚠️ انتهت حصة هذا الكود! كن أسرع في المرة القادمة، فقد تنفد الأكواد بسرعة! 🏃‍♂️':s.lang==='tr'?'Bu kodun kullanım hakkı doldu. Bir dahaki sefere daha hızlı ol!':'This promo code has reached its claim limit. Be faster next time!');
+   toast(s.lang==='ar'?'⚠️ انتهت حصة هذا الكود! كن أسرع في المرة القادمة.':s.lang==='tr'?'Bu kodun kullanım hakkı doldu. Bir dahaki sefere daha hızlı ol!':'This code\'s allocation has ended. Be faster next time!');
   }else if(reason==='already_claimed'){
    henovaClearPromoPending();
    toast(s.lang==='ar'?'سبق لك استخدام هذا الكود.':s.lang==='tr'?'Bu kodu daha önce kullandın.':'You have already claimed this code.');
