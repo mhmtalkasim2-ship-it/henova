@@ -2866,9 +2866,18 @@ async function henovaCall(action,details={}){
     body:JSON.stringify({initData,action:apiAction,...details}),cache:'no-store'
   });
   const data=await response.json();
-  if(!response.ok || data?.ok===false){const err=new Error(String(data?.error||'server_unavailable'));err.diagnostics=data?.diagnostics||data?.recipient_checks||data?.checked;err.henova=data?.henova===true;err.withdrawals=data?.withdrawals===true;throw err;}
+  if(!response.ok || data?.ok===false){const err=new Error(String(data?.error||'server_unavailable'));err.diagnostics=data?.diagnostics||data?.recipient_checks||data?.checked;err.henova=data?.henova===true;err.withdrawals=data?.withdrawals===true;err.retryAfterSeconds=Number(data?.retry_after_seconds)||0;throw err;}
   if(action==='state'&&apiAction==='state'&&data?.ok===true&&data?.state)henovaInitialStateSynced=true;
   return data;
+}
+function henovaPromoCooldownText(error){
+ const seconds=Math.max(1,Number(error?.retryAfterSeconds)||14400);
+ const totalMinutes=Math.max(1,Math.ceil(seconds/60));
+ const hours=Math.floor(totalMinutes/60),minutes=totalMinutes%60;
+ const en=hours?(hours+'h '+minutes+'m'):(minutes+'m');
+ const ar=hours?(hours+' ساعة و'+minutes+' دقيقة'):(minutes+' دقيقة');
+ const tr=hours?(hours+' sa '+minutes+' dk'):(minutes+' dk');
+ return s.lang==='ar'?'⏳ يمكنك استلام كود جديد بعد '+ar+'.':s.lang==='tr'?'⏳ Yeni kodu '+tr+' sonra alabilirsin.':'⏳ You can claim another code in '+en+'.';
 }
 let henovaFarmEntryAdStarted=false;
 async function henovaShowFarmEntryAd(){
@@ -3110,6 +3119,8 @@ async function henovaRevealPromoSponsoredTask(){
   const reason=String(e?.message||e||'');
   if(reason==='channel_membership_required'||reason==='membership_verification_unavailable'){
    henovaShowPromoMembershipCard({henova:e.henova===true,withdrawals:e.withdrawals===true});
+  }else if(reason==='code_cooldown_active'){
+   toast(henovaPromoCooldownText(e));
   }else if(reason==='already_claimed'){
    toast(s.lang==='ar'?'سبق لك استخدام هذا الكود.':s.lang==='tr'?'Bu kodu daha önce kullandın.':'You have already claimed this code.');
   }else if(reason==='invalid_code'||reason==='invalid_or_expired_code'){
@@ -3185,6 +3196,9 @@ async function henovaRedeemPromo(){
   }else if(reason==='promo_session_expired'){
    henovaClearPromoPending();
    toast(s.lang==='ar'?'انتهت مهلة المهمة. اضغط Claim لبدء محاولة جديدة.':s.lang==='tr'?'Görev süresi doldu. Yeni deneme için Claim düğmesine bas.':'The task session expired. Press Claim to start a new attempt.');
+  }else if(reason==='code_cooldown_active'){
+   henovaClearPromoPending();
+   toast(henovaPromoCooldownText(e));
   }else if(reason==='code_fully_claimed'){
    henovaClearPromoPending();
    toast(s.lang==='ar'?'⚠️ انتهت حصة هذا الكود! كن أسرع في المرة القادمة.':s.lang==='tr'?'Bu kodun kullanım hakkı doldu. Bir dahaki sefere daha hızlı ol!':'This code\'s allocation has ended. Be faster next time!');
