@@ -4952,8 +4952,7 @@ function henovaOwnedHensMarkup(){
      const routeWidth=sceneWidth;
      const henWidth=Math.max(36,Math.min(51,window.innerWidth*.078));
      const maxLeft=clamp(100-(henWidth/routeWidth*100)-2,6,94);
-     // Spread the flock through the full visible farm instead of clustering
-     // beside the collection dock. Keep routes within the scene and vary lanes.
+     // Assign the flock to three open paddocks instead of the path and props.
      // Three clear grass paddocks keep the flock away from the central path,
      // the upper-right fountain and the left hay stack. Each bird keeps its own
      // small roaming route inside its assigned paddock.
