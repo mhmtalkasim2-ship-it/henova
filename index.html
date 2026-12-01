@@ -4869,7 +4869,28 @@ function henovaSponsoredEnableEntry(){
  task.style.pointerEvents='auto';
  task.style.opacity='1';
  const status=task.closest('.hv-sponsored-task-vertical')?.querySelector('[data-sponsored-status]');
- if(status)status.textContent='✅ Available now';
+ if(status)status.textContent='Checking 4-hour reward limit…';
+}
+async function henovaSponsoredCooldownRefresh(){
+ const task=document.getElementById('henova-adsgram-task');
+ const status=task?.closest('.hv-sponsored-task-vertical')?.querySelector('[data-sponsored-status]');
+ if(!task)return;
+ try{
+  const data=await henovaCall('sponsored_watch_status');
+  const seconds=Math.max(0,Number(data.retry_after_seconds)||0);
+  if(data.can_watch===true||seconds===0){
+   task.style.pointerEvents='auto';task.style.opacity='1';
+   if(status)status.textContent='✅ Available now · 1 Code';
+  }else{
+   task.style.pointerEvents='none';task.style.opacity='.48';
+   const h=Math.floor(seconds/3600),m=Math.ceil((seconds%3600)/60);
+   const wait=s.lang==='ar'?'متاحة بعد '+h+' ساعة و'+m+' دقيقة':s.lang==='tr'?' '+h+' sa '+m+' dk sonra kullanılabilir':'Available in '+h+'h '+m+'m';
+   if(status)status.textContent=wait;
+  }
+ }catch(e){
+  task.style.pointerEvents='auto';task.style.opacity='1';
+  if(status)status.textContent='Reward status unavailable · Try again later';
+ }
 }
 function henovaAttachAdsgramTask(){
  const tasks=[document.getElementById('henova-adsgram-task')].filter(Boolean);
@@ -4884,6 +4905,7 @@ function henovaAttachAdsgramTask(){
   });
   task.addEventListener('onBannerNotFound',()=>{const status=task.closest('.hv-sponsored-task-vertical')?.querySelector('[data-sponsored-status]');if(status)status.textContent=henovaAdsgramLabels().unavailable});
  });
+ void henovaSponsoredCooldownRefresh();
 }
 /* Interstitial int-56730 has a separate server-side button-use reward. */
 let henovaRewardVideoBusy=false;
@@ -4957,6 +4979,7 @@ async function henovaWatchSponsoredReward(){
      const available=Number(henovaGramBalanceState.available_promo_codes||0);
      toast(s.lang==='ar'?'🎟️ تمت إضافة كود سحب GRAM واحد!':s.lang==='tr'?'🎟️ 1 GRAM çekim kodu eklendi!':'🎟️ 1 GRAM withdrawal code added!');
      henovaShowCodeRewardCard(available);
+     void henovaSponsoredCooldownRefresh();
      return;
     }
    }
@@ -5061,6 +5084,7 @@ if(tab===2){
   const reward=sponsoredWrap.querySelector('.hv-sponsored-copy h3');
   if(reward)reward.textContent='🎟️ Complete Sponsored Task · 1 Code / 4h';
  }
+ void henovaAttachAdsgramTask();
 }
 if(tab===2){
  void henovaGramBalanceLoad().then(()=>{const count=document.getElementById('hv-task-code-count');if(count)count.textContent=String(henovaGramBalanceState.available_promo_codes||0)});
