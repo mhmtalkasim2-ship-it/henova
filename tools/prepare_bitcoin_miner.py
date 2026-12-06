@@ -114,8 +114,8 @@ print("Diagnostic patch applied: OpenGL EGL/renderer startup bypassed.")
 
 
 
-// Diagnostic build #10: stop MainActivity after native checks and show a minimal screen.
-// This isolates any crash in dashboard fragments, chart setup, or later UI lifecycle code.
+# Diagnostic build #10: stop MainActivity after native checks and show a minimal screen.
+# This isolates any crash in dashboard fragments, chart setup, or later UI lifecycle code.
 main_activity = Path("app/src/main/kotlin/com/btcminer/android/MainActivity.kt")
 main_source = main_activity.read_text(encoding="utf-8")
 main_marker = """        )
