@@ -1,4 +1,5 @@
 name: Build admin Bitcoin miner test APK
+# Rebuild after fixing the Python diagnostic patch
 
 on:
   push:
