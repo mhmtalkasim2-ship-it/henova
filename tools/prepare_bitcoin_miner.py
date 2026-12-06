@@ -116,3 +116,21 @@ print("Diagnostic patch applied: OpenGL EGL/renderer startup bypassed.")
 
 # MainActivity diagnostic early-return removed for staged UI startup test.
 print("Diagnostic patch applied: original MainActivity initialization restored; OpenGL remains disabled.")
+
+# Add ordered startup checkpoints to locate the last successful MainActivity stage.
+main_activity = Path("app/src/main/kotlin/com/btcminer/android/MainActivity.kt")
+main_source = main_activity.read_text(encoding="utf-8")
+startup_checkpoints = [
+    ("        setContentView(binding.root)\\n", "        setContentView(binding.root)\\n        Toast.makeText(this, \\"Checkpoint A: layout loaded\\", Toast.LENGTH_SHORT).show()\\n"),
+    ("        binding.buttonStopMining.setOnClickListener { onStopMiningClicked() }\\n", "        binding.buttonStopMining.setOnClickListener { onStopMiningClicked() }\\n        Toast.makeText(this, \\"Checkpoint B: controls ready\\", Toast.LENGTH_SHORT).show()\\n"),
+    ("        binding.chartPager.setCurrentItem(0, false)\\n", "        binding.chartPager.setCurrentItem(0, false)\\n        Toast.makeText(this, \\"Checkpoint C: pagers ready\\", Toast.LENGTH_SHORT).show()\\n"),
+    ("        applyDigitalRainSettings()\\n", "        applyDigitalRainSettings()\\n        Toast.makeText(this, \\"Checkpoint D: rain settings applied\\", Toast.LENGTH_SHORT).show()\\n"),
+    ("        lastBitcoinAddress = configRepository.getConfig().bitcoinAddress.trim()\\n", "        lastBitcoinAddress = configRepository.getConfig().bitcoinAddress.trim()\\n        Toast.makeText(this, \\"Checkpoint E: onCreate complete\\", Toast.LENGTH_SHORT).show()\\n"),
+    ("    override fun onStart() {\\n        super.onStart()\\n", "    override fun onStart() {\\n        super.onStart()\\n        Toast.makeText(this, \\"Checkpoint F: onStart reached\\", Toast.LENGTH_SHORT).show()\\n"),
+]
+for before, after in startup_checkpoints:
+    if main_source.count(before) != 1:
+        raise SystemExit("Expected one MainActivity checkpoint anchor; refusing to patch: " + before)
+    main_source = main_source.replace(before, after, 1)
+main_activity.write_text(main_source, encoding="utf-8")
+print("Diagnostic patch applied: six ordered MainActivity startup checkpoints added.")
