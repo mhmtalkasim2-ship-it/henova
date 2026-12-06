@@ -3,6 +3,7 @@ name: Build admin Bitcoin miner test APK
 on:
   push:
     branches:
+      - main
       - feature/admin-bitcoin-solo-mining
     paths:
       - ".github/workflows/build-solo-miner-apk.yml"
