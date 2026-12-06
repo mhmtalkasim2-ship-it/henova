@@ -84,3 +84,5 @@ jobs:
             miner-src/app/build/outputs/apk/debug/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 7
+
+# Rebuild after correcting the MainActivity diagnostic insertion anchor
