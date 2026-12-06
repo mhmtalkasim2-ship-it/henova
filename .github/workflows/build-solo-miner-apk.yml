@@ -85,4 +85,4 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-# Rebuild after correcting the MainActivity diagnostic insertion anchor
+# Rebuild staged UI test: restore MainActivity while OpenGL remains disabled
