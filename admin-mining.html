@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1729">
+<title>HENOVA • Bitcoin Mining (Admin)</title>
+<style>
+:root{color-scheme:dark;--bg:#081321;--panel:#12243a;--line:#29435d;--gold:#f2cb78;--muted:#a9bdcf;--cyan:#80e8df}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1b2b,#07101c);color:#edf5fb;font:15px system-ui,-apple-system,sans-serif}
+main{max-width:680px;margin:auto;padding:24px 16px 48px}header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:22px;margin:0;color:var(--gold)}.sub{color:var(--muted);font-size:12px;margin-top:5px}
+.pill{border:1px solid #9b763c;color:var(--gold);padding:7px 10px;border-radius:30px;font-size:11px;white-space:nowrap}
+.card{background:linear-gradient(145deg,#142b43,#0f2033);border:1px solid var(--line);border-radius:18px;padding:17px;margin-top:16px;box-shadow:0 12px 28px #0003}
+.status{display:flex;align-items:center;gap:10px;font-weight:800}.dot{width:10px;height:10px;border-radius:50%;background:#e8ad56;box-shadow:0 0 12px #e8ad56}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.metric{background:#091827;border:1px solid #233d56;border-radius:13px;padding:13px}.metric small{display:block;color:var(--muted);font-size:11px}.metric b{display:block;font-size:20px;margin-top:7px;color:var(--cyan)}
+.note{font-size:12px;line-height:1.6;color:var(--muted)}.warn{border-left:3px solid var(--gold);padding:10px 12px;background:#2a2519;border-radius:8px;color:#f5dfb4;font-size:12px;line-height:1.6}
+button{width:100%;border:0;border-radius:12px;padding:13px;background:#34485c;color:#9eafbf;font-weight:800;margin-top:12px}
+.hidden{display:none!important}a{color:var(--cyan)}
+@media(max-width:390px){header{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>₿ HENOVA Mining</h1><div class="sub">Private administration • Bitcoin Solo Mining</div></div><span class="pill">DEVELOPMENT PREVIEW</span></header>
+<section id="denied" class="card hidden"><h2>Admin access only</h2><p class="note">Open this page from the authorized HENOVA Telegram admin account.</p></section>
+<div id="dashboard" class="hidden">
+<section class="card">
+ <div class="status"><span class="dot"></span><span>Mining engine not connected</span></div>
+ <p class="note">The Redmi 15C Android miner has not been built or paired yet. This page does not perform mining.</p>
+ <div class="grid">
+  <div class="metric"><small>Hash rate</small><b>—</b></div>
+  <div class="metric"><small>Accepted shares</small><b>—</b></div>
+  <div class="metric"><small>Rejected shares</small><b>—</b></div>
+  <div class="metric"><small>Pool connection</small><b>Offline</b></div>
+ </div>
+</section>
+<section class="card">
+ <h3>Next test: Bitcoin Signet</h3>
+ <p class="note">First connect the Android test miner to a Signet-compatible Stratum service. Signet is a test network; its coins have no real BTC value.</p>
+ <div class="warn">No wallet seed, private key, or payout address is requested here. No real Bitcoin work is being submitted.</div>
+ <button type="button" disabled>Start test — engine not installed</button>
+</section>
+<section class="card">
+ <h3>Safety & separation</h3>
+ <p class="note">This prototype is separate from HENOVA eggs, GRAM balances, withdrawals, promo codes, and task rewards. No production API or database writes are configured.</p>
+</section>
+</div>
+<script>
+(function(){
+ const ADMIN_ID='1035565575';
+ const tg=window.Telegram&&window.Telegram.WebApp;
+ const id=String(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id||'');
+ const allowed=id===ADMIN_ID;
+ document.getElementById(allowed?'dashboard':'denied').classList.remove('hidden');
+ if(tg)tg.ready();
+})();
+</script>
+</main>
+</body>
+</html>
