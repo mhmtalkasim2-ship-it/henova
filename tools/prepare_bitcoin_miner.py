@@ -130,8 +130,10 @@ startup_checkpoints = [
     ("        binding.chartPager.setCurrentItem(0, false)\n", """        binding.chartPager.setCurrentItem(0, false)
         Toast.makeText(this, "Checkpoint C: pagers ready", Toast.LENGTH_SHORT).show()
 """),
-    ("        applyDigitalRainSettings()\n", """        applyDigitalRainSettings()
+    ("        applyDigitalRainSettings()\n\n        binding.dashboardHeaderRow.viewTreeObserver.addOnGlobalLayoutListener(dashboardHeaderGlobalLayoutListener)\n", """        applyDigitalRainSettings()
         Toast.makeText(this, "Checkpoint D: rain settings applied", Toast.LENGTH_SHORT).show()
+
+        binding.dashboardHeaderRow.viewTreeObserver.addOnGlobalLayoutListener(dashboardHeaderGlobalLayoutListener)
 """),
     ("        lastBitcoinAddress = configRepository.getConfig().bitcoinAddress.trim()\n", """        lastBitcoinAddress = configRepository.getConfig().bitcoinAddress.trim()
         Toast.makeText(this, "Checkpoint E: onCreate complete", Toast.LENGTH_SHORT).show()
