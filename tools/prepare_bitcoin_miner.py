@@ -121,12 +121,25 @@ print("Diagnostic patch applied: original MainActivity initialization restored; 
 main_activity = Path("app/src/main/kotlin/com/btcminer/android/MainActivity.kt")
 main_source = main_activity.read_text(encoding="utf-8")
 startup_checkpoints = [
-    ("        setContentView(binding.root)\\n", "        setContentView(binding.root)\\n        Toast.makeText(this, \\"Checkpoint A: layout loaded\\", Toast.LENGTH_SHORT).show()\\n"),
-    ("        binding.buttonStopMining.setOnClickListener { onStopMiningClicked() }\\n", "        binding.buttonStopMining.setOnClickListener { onStopMiningClicked() }\\n        Toast.makeText(this, \\"Checkpoint B: controls ready\\", Toast.LENGTH_SHORT).show()\\n"),
-    ("        binding.chartPager.setCurrentItem(0, false)\\n", "        binding.chartPager.setCurrentItem(0, false)\\n        Toast.makeText(this, \\"Checkpoint C: pagers ready\\", Toast.LENGTH_SHORT).show()\\n"),
-    ("        applyDigitalRainSettings()\\n", "        applyDigitalRainSettings()\\n        Toast.makeText(this, \\"Checkpoint D: rain settings applied\\", Toast.LENGTH_SHORT).show()\\n"),
-    ("        lastBitcoinAddress = configRepository.getConfig().bitcoinAddress.trim()\\n", "        lastBitcoinAddress = configRepository.getConfig().bitcoinAddress.trim()\\n        Toast.makeText(this, \\"Checkpoint E: onCreate complete\\", Toast.LENGTH_SHORT).show()\\n"),
-    ("    override fun onStart() {\\n        super.onStart()\\n", "    override fun onStart() {\\n        super.onStart()\\n        Toast.makeText(this, \\"Checkpoint F: onStart reached\\", Toast.LENGTH_SHORT).show()\\n"),
+    ("        setContentView(binding.root)\n", """        setContentView(binding.root)
+        Toast.makeText(this, "Checkpoint A: layout loaded", Toast.LENGTH_SHORT).show()
+"""),
+    ("        binding.buttonStopMining.setOnClickListener { onStopMiningClicked() }\n", """        binding.buttonStopMining.setOnClickListener { onStopMiningClicked() }
+        Toast.makeText(this, "Checkpoint B: controls ready", Toast.LENGTH_SHORT).show()
+"""),
+    ("        binding.chartPager.setCurrentItem(0, false)\n", """        binding.chartPager.setCurrentItem(0, false)
+        Toast.makeText(this, "Checkpoint C: pagers ready", Toast.LENGTH_SHORT).show()
+"""),
+    ("        applyDigitalRainSettings()\n", """        applyDigitalRainSettings()
+        Toast.makeText(this, "Checkpoint D: rain settings applied", Toast.LENGTH_SHORT).show()
+"""),
+    ("        lastBitcoinAddress = configRepository.getConfig().bitcoinAddress.trim()\n", """        lastBitcoinAddress = configRepository.getConfig().bitcoinAddress.trim()
+        Toast.makeText(this, "Checkpoint E: onCreate complete", Toast.LENGTH_SHORT).show()
+"""),
+    ("    override fun onStart() {\n        super.onStart()\n", """    override fun onStart() {
+        super.onStart()
+        Toast.makeText(this, "Checkpoint F: onStart reached", Toast.LENGTH_SHORT).show()
+"""),
 ]
 for before, after in startup_checkpoints:
     if main_source.count(before) != 1:
