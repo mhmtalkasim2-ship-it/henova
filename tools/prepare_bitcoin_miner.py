@@ -114,27 +114,5 @@ print("Diagnostic patch applied: OpenGL EGL/renderer startup bypassed.")
 
 
 
-# Diagnostic build #10: stop MainActivity after native checks and show a minimal screen.
-# This isolates any crash in dashboard fragments, chart setup, or later UI lifecycle code.
-main_activity = Path("app/src/main/kotlin/com/btcminer/android/MainActivity.kt")
-main_source = main_activity.read_text(encoding="utf-8")
-main_marker = "        binding.buttonConfig.setOnClickListener {"
-main_replacement = """        // Temporary isolation screen: native library and SHA-256 have already been tested.
-        val diagnosticText = android.widget.TextView(this).apply {
-            text = "BTC Miner diagnostic\\n\\nNative miner: ${NativeMiner.nativeVersion()}\\nSHA-256: ${if (phase2Ok) "OK" else "FAIL"}\\n\\nStartup test screen is running."
-            setTextColor(android.graphics.Color.WHITE)
-            textSize = 20f
-            gravity = android.view.Gravity.CENTER
-            setPadding(32, 32, 32, 32)
-            setBackgroundColor(android.graphics.Color.rgb(18, 18, 18))
-        }
-        setContentView(diagnosticText)
-        return
-
-        binding.buttonConfig.setOnClickListener {"""
-if main_source.count(main_marker) != 1:
-    raise SystemExit(f"Expected one MainActivity button-listener insertion point, found {main_source.count(main_marker)}; refusing to patch.")
-if "Temporary isolation screen: native library and SHA-256" not in main_source:
-    main_source = main_source.replace(main_marker, main_replacement, 1)
-    main_activity.write_text(main_source, encoding="utf-8")
-print("Diagnostic patch applied: MainActivity now stops after native checks and displays a minimal screen.")
+# MainActivity diagnostic early-return removed for staged UI startup test.
+print("Diagnostic patch applied: original MainActivity initialization restored; OpenGL remains disabled.")
