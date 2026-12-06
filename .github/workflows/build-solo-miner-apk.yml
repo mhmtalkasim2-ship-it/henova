@@ -47,7 +47,6 @@ jobs:
 
       - name: Apply reviewed notification patch
         run: |
-          python3 tools/prepare_bitcoin_miner.py
           cd miner-src
           python3 ../tools/prepare_bitcoin_miner.py
 
