@@ -38,3 +38,11 @@ Reviewed source includes the Android manifest, foreground mining service, Stratu
 
 ## Important limitation
 A phone CPU has negligible Bitcoin mainnet mining power compared with dedicated ASIC miners. This is an educational/lottery-style experiment, not a realistic income method. The Signet test has no monetary value.
+
+## Development-branch implementation progress
+
+- Added `tools/prepare_bitcoin_miner.py`, a guarded patch script that adds a Stop action to both the minimal and active persistent Android mining notifications. It refuses to patch if the upstream source markers differ from the reviewed revision.
+- Added `.github/workflows/build-solo-miner-apk.yml` to build the pinned upstream source in an isolated GitHub Actions job, run unit tests, create a debug APK, and publish a short-lived APK artifact with SHA-256 checksum.
+- Upstream source is pinned to commit `9869b70f7d526d59ceaf9cf35d7695698bd7b111`; the build is not tracking an unpinned moving branch.
+- The workflow is present only on `feature/admin-bitcoin-solo-mining`. No workflow run is visible for the latest workflow commit yet, so no APK artifact or checksum has been produced.
+- No code from this experiment has been merged into HENOVA's default branch. No Supabase configuration or production game data has been touched.
