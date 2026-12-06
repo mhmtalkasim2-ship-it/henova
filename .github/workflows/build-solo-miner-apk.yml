@@ -85,4 +85,4 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-# Rebuild staged UI test: add ordered MainActivity startup checkpoints
+# Rebuild staged UI test after making the rain checkpoint anchor unique
