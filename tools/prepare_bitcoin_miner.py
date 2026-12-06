@@ -66,3 +66,49 @@ if "BOOT_COMPLETED" in manifest:
 if "AlarmWakeReceiver" not in manifest:
     raise SystemExit("Expected existing alarm/watchdog receiver missing; source revision changed.")
 print("Patch applied: persistent notification now has Stop action; manifest has no BOOT_COMPLETED receiver.")
+
+# Diagnostic build only: bypass the optional OpenGL Digital Rain renderer.
+# Keep the view API compatible while avoiding EGL context and GL-thread startup.
+gl_view = Path("app/src/main/kotlin/com/btcminer/android/ui/digitalrain/gl/DigitalRainGlView.kt")
+gl_source = gl_view.read_text(encoding="utf-8")
+if "class DigitalRainGlView" not in gl_source or "setRenderer(renderer)" not in gl_source:
+    raise SystemExit("Expected pinned DigitalRainGlView implementation; refusing diagnostic patch.")
+diagnostic_gl_view = """/*
+ * Diagnostic build: OpenGL Digital Rain is disabled to isolate graphics startup.
+ * This view keeps MainActivity's API but creates no EGL context or GL thread.
+ */
+package com.btcminer.android.ui.digitalrain.gl
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.opengl.GLSurfaceView
+import android.util.AttributeSet
+import com.btcminer.android.ui.digitalrain.DigitalRainSettings
+
+class DigitalRainGlView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+) : GLSurfaceView(context, attrs) {
+
+    var onGpuInitFailedListener: (() -> Unit)? = null
+
+    fun applySettings(settings: DigitalRainSettings) {
+        // Disabled for this diagnostic build.
+    }
+
+    fun setSatoshiBackdrop(bitmap: Bitmap?, showPortrait: Boolean, flashWhite: Boolean) {
+        // Disabled for this diagnostic build.
+    }
+
+    fun startRain() {
+        // Disabled for this diagnostic build.
+    }
+
+    fun stopRain() {
+        // Disabled for this diagnostic build.
+    }
+}
+"""
+gl_view.write_text(diagnostic_gl_view, encoding="utf-8")
+print("Diagnostic patch applied: OpenGL EGL/renderer startup bypassed.")
+
