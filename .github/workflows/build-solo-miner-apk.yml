@@ -21,6 +21,13 @@ jobs:
       - name: Checkout HENOVA development branch
         uses: actions/checkout@v4
 
+      - name: Checkout HENOVA development patch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/admin-bitcoin-solo-mining
+          path: henova-dev
+          persist-credentials: false
+
       - name: Checkout pinned Android miner source
         uses: actions/checkout@v4
         with:
@@ -48,7 +55,7 @@ jobs:
       - name: Apply reviewed notification patch
         run: |
           cd miner-src
-          python3 ../tools/prepare_bitcoin_miner.py
+          python3 ../henova-dev/tools/prepare_bitcoin_miner.py
 
       - name: Run unit tests
         working-directory: miner-src
